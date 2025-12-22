@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser; // 1. Tambahkan ini
+use Filament\Panel; // 2. Tambahkan ini
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser // 3. Tambahkan implements
 {
     use HasFactory, Notifiable;
 
@@ -31,6 +33,18 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * 4. Method untuk Izin Akses Filament
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // Untuk saat ini kita izinkan semua user (admin, user, shelter) masuk ke panel admin.
+        // Jika nanti ingin dibatasi hanya role tertentu, ubah jadi: return $this->role === 'admin';
+        return true; 
+    }
+
+    // --- Relasi yang sudah ada tetap dipertahankan ---
 
     public function shelter()
     {
