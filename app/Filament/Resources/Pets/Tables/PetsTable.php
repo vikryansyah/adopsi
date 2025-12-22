@@ -4,10 +4,11 @@ namespace App\Filament\Resources\Pets\Tables;
 
 use Filament\Tables\Actions\BulkActionGroup;
 use Filament\Tables\Actions\DeleteBulkAction;
-use Filament\Tables\Actions\EditAction; // Pastikan ini ada
-use Filament\Tables\Actions\ViewAction; // Pastikan ini ada
+use Filament\Tables\Actions\EditAction;
+use Filament\Tables\Actions\ViewAction; // Gunakan namespace Tables\Actions
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter; 
 use Filament\Tables\Table;
 
 class PetsTable
@@ -16,21 +17,10 @@ class PetsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image')
-                    ->label('Foto')
-                    ->circular(),
-
-                TextColumn::make('name')
-                    ->label('Nama')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('species')
-                    ->label('Jenis')
-                    ->badge(),
-
+                ImageColumn::make('image')->circular(),
+                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('species')->badge(),
                 TextColumn::make('status')
-                    ->label('Status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'available' => 'success',
@@ -39,24 +29,11 @@ class PetsTable
                     }),
             ])
             ->filters([
-                // 1. Filter berdasarkan Jenis Hewan
                 SelectFilter::make('species')
-                    ->label('Jenis Hewan')
-                    ->options([
-                        'Kucing' => 'Kucing',
-                        'Anjing' => 'Anjing',
-                    ]),
-
-                // 2. Filter berdasarkan Status Adopsi
-                SelectFilter::make('status')
-                    ->label('Status Adopsi')
-                    ->options([
-                        'available' => 'Tersedia',
-                        'adopted' => 'Sudah Diadopsi',
-                    ]),
+                    ->options(['Kucing' => 'Kucing', 'Anjing' => 'Anjing']),
             ])
             ->actions([
-                ViewAction::make(),
+                ViewAction::make(), // Sekarang sudah dikenali
                 EditAction::make(),
             ])
             ->bulkActions([
