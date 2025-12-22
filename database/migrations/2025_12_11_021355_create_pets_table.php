@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('pets', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('species');
+            $table->string('breed')->nullable();
+            $table->integer('age'); // <--- Pastikan baris ini ada
+            $table->text('description');
+            $table->string('image')->nullable();
+            $table->string('status')->default('available');
             $table->timestamps();
         });
     }

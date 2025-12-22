@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents; // Tidak perlu dipakai dulu
+use App\Models\Pet; // Pastikan model Pet diimport
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB; // Wajib ada untuk insert manual
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,15 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Buat User (Penting agar tabel articles punya pemilik/author)
-        // Kita simpan user ke variabel agar bisa ambil ID-nya
-        $user = User::factory()->create([
-            'name' => 'Admin Adopsi',
-            'email' => 'admin@adopsi.com',
-            'password' => bcrypt('password'), // passwordnya: password
-        ]);
+        // 1. Buat atau Temukan Admin
+        $user = User::firstOrCreate(
+            ['email' => 'admin@adopsi.com'],
+            [
+                'name' => 'Admin Adopsi',
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        // 2. Isi Data Hewan (Pets) - Saya buat 3 contoh
+        // 2. Isi Data Hewan (Manual) - Mochi, Bruno, Oyen
         DB::table('pets')->insert([
             [
                 'name' => 'Mochi',
@@ -59,10 +61,14 @@ class DatabaseSeeder extends Seeder
             ]
         ]);
 
-        // 3. Isi Data Artikel (Articles) - Sesuai screenshot kamu
+        // 3. Tambahan: Buat 10 Hewan Acak Menggunakan Factory
+        // Ini akan membuat database terlihat lebih berisi
+        Pet::factory(10)->create();
+
+        // 4. Isi Data Artikel (Manual)
         DB::table('articles')->insert([
             [
-                'user_id' => $user->id, // Pakai ID user yang baru dibuat di atas
+                'user_id' => $user->id, 
                 'title' => 'Tips Merawat Kucing Baru',
                 'content' => 'Pastikan menyediakan litter box dan makanan yang sesuai umur...',
                 'image' => 'https://images.unsplash.com/photo-1513245543132-31f507417b26?w=800',
