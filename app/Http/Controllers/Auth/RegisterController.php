@@ -4,59 +4,65 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\Shelter;
+use App\Models\Shelter; // Pastikan import model Shelter
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RegisterController extends Controller
 {
-    public function showRegistrationForm()
-    {
+    public function showRegistrationForm() {
         return view('auth.register');
     }
 
-    public function register(Request $request)
-    {
-        $validated = $request->validate([
+    public function register(Request $request) {
+        // 1. Validasi Gabungan (User + Shelter)
+        $rules = [
+            'role' => 'required|in:user,shelter',
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:user,shelter',
-            'phone' => 'required|string|max:20',
+            'phone' => 'required|string|max:15',
             'address' => 'nullable|string',
-            'shelter_name' => 'required_if:role,shelter|string|max:255',
-            'shelter_address' => 'required_if:role,shelter|string',
-            'shelter_phone' => 'required_if:role,shelter|string|max:20',
-            'legal_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
-        ]);
+        ];
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'phone' => $validated['phone'],
-            'address' => $validated['address'] ?? null,
-        ]);
-
-        if ($validated['role'] === 'shelter') {
-            $legalDocPath = null;
-            if ($request->hasFile('legal_document')) {
-                $legalDocPath = $request->file('legal_document')->store('legal_documents', 'public');
-            }
-
-            Shelter::create([
-                'user_id' => $user->id,
-                'shelter_name' => $validated['shelter_name'],
-                'shelter_address' => $validated['shelter_address'],
-                'shelter_phone' => $validated['shelter_phone'],
-                'legal_document' => $legalDocPath,
-            ]);
+        // Jika daftar sebagai shelter, tambahkan validasi ekstra
+        if ($request->role === 'shelter') {
+            $rules['shelter_name'] = 'required|string|max:255';
+            $rules['shelter_address'] = 'required|string';
+            $rules['shelter_phone'] = 'required|string|max:15';
         }
 
-        Auth::login($user);
+        $request->validate($rules);
 
-        return redirect()->route('dashboard')->with('success', 'Registrasi berhasil!');
+        // 2. Transaksi Database (Simpan ke 2 tabel sekaligus)
+        return DB::transaction(function () use ($request) {
+            // Simpan ke tabel Users
+            $user = User::create([
+                'role' => $request->role,
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'phone' => $request->phone,
+                'address' => $request->address,
+            ]);
+
+            // Jika role shelter, simpan ke tabel Shelters
+            if ($request->role === 'shelter') {
+                Shelter::create([
+                    'user_id' => $user->id,
+                    'name' => $request->shelter_name,
+                    'address' => $request->shelter_address,
+                    'phone' => $request->shelter_phone,
+                ]);
+            }
+
+            // Di bagian akhir fungsi register
+            Auth::login($user);
+
+            // PERUBAHAN DISINI: Arahkan ke halaman utama setelah daftar
+            return redirect()->route('home');
+        });
     }
 }

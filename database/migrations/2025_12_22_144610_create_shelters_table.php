@@ -7,18 +7,23 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Jalankan migrasi untuk membuat tabel shelters.
      */
     public function up(): void
     {
         Schema::create('shelters', function (Blueprint $table) {
             $table->id();
+            // Menghubungkan shelter ke akun user (pemiliknya)
+            $table->foreignId('user_id')->constrained()->onDelete('cascade'); 
+            $table->string('name'); // Nama Shelter
+            $table->text('address'); // Alamat Shelter
+            $table->string('phone'); // Nomor Telepon Shelter
             $table->timestamps();
         });
     }
 
     /**
-     * Reverse the migrations.
+     * Batalkan migrasi (menghapus tabel).
      */
     public function down(): void
     {
